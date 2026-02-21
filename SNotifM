@@ -1,0 +1,69 @@
+#include <iostream>
+#include <vector>
+#include <string>
+using namespace std;
+
+class INotificationChannel {
+public:
+    virtual void send(string message) = 0;
+    virtual ~INotificationChannel() {}
+};
+
+
+class EmailChannel : public INotificationChannel {
+public:
+    void send(string msg) override { cout << "[Email] Sending: " << msg << "\n"; }
+};
+
+class SMSChannel : public INotificationChannel {
+public:
+    void send(string msg) override { cout << "[SMS] Sending: " << msg << "\n"; }
+};
+
+
+class ChannelFactory {
+public:
+    static INotificationChannel* create(string type) {
+        if (type == "email") return new EmailChannel();
+        if (type == "sms") return new SMSChannel();
+        return nullptr;
+    }
+};
+
+
+class NotificationManager {
+private:
+    vector<INotificationChannel*> subscribers; 
+
+public:
+
+    void subscribe(INotificationChannel* channel) {
+        subscribers.push_back(channel);
+    }
+
+
+    void notifyAll(string message) {
+        for (auto channel : subscribers) {
+            channel->send(message);
+        }
+    }
+
+
+    ~NotificationManager() {
+        for (auto channel : subscribers) {
+            delete channel;
+        }
+        cout << "Memory Cleaned Up.\n";
+    }
+};
+int main() {
+    NotificationManager manager;
+
+    manager.subscribe(ChannelFactory::create("email"));
+    manager.subscribe(ChannelFactory::create("sms"));
+
+   cout << "Triggering Event: New Order #123 ---\n";
+    manager.notifyAll("Your order #123 has been shipped!");
+
+    return 0; 
+}
